@@ -1,15 +1,19 @@
 import type { ReactNode } from "react";
 
+import { TransicaoAutenticacao } from "@/components/autenticacao/transicao-autenticacao";
+
 type PropriedadesLayoutPublico = {
-  children: ReactNode;
+    children: ReactNode;
 };
 
 export default function LayoutPublico({
-  children,
+    children,
 }: PropriedadesLayoutPublico) {
-  return (
-    <main className="imagem-de-fundo-login min-h-screen w-full bg-cover bg-center bg-no-repeat">
-      {children}
-    </main>
-  );
+    return (
+        <main className="relative min-h-screen w-full">
+            <TransicaoAutenticacao>
+                {children}
+            </TransicaoAutenticacao>
+        </main>
+    );
 }

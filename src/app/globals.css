@@ -180,7 +180,7 @@
   --brand: #F3F4F1;
 
   --icon: #F3F4F1;
-  --icon-hover: #F3F4F1;
+  --icon-hover: #D9F1EF;
 
   --disabled: #383838;
   --disabled-foreground: #777777;
@@ -261,6 +261,18 @@
   background-size: contain;
 }
 
+.icone-interativo {
+  color: var(--icon);
+  transition: color 180ms ease;
+}
+
+.icone-interativo:hover,
+a:hover .icone-interativo,
+button:hover .icone-interativo,
+[role="button"]:hover .icone-interativo {
+  color: var(--icon-hover);
+}
+
 button,
 a,
 [role="button"],
@@ -269,4 +281,9 @@ input[type="radio"],
 select,
 label[for] {
   cursor: pointer;
+}
+
+.campo-senha::-ms-reveal,
+.campo-senha::-ms-clear {
+    display: none;
 }

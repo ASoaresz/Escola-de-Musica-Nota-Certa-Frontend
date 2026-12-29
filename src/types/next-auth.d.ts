@@ -5,16 +5,13 @@ declare module "next-auth" {
   interface User {
     accessToken: string;
     tokenType: string;
-    accessTokenExpiresAt: string;
   }
 
   interface Session {
     user: {
       id: string;
     } & DefaultSession["user"];
-    accessToken?: string;
-    tokenType?: string;
-    accessTokenExpiresAt?: string;
+    error?: "AccessTokenExpired" | "AccessTokenInvalid";
   }
 }
 
@@ -23,6 +20,7 @@ declare module "next-auth/jwt" {
     userId?: string;
     accessToken?: string;
     tokenType?: string;
-    accessTokenExpiresAt?: string;
+    apiTokenExpiresAt?: number;
+    error?: "AccessTokenExpired" | "AccessTokenInvalid";
   }
 }

@@ -1,7 +1,32 @@
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
+
 import { ApiError, apiFetch } from "@/lib/api";
 import type { LoginApiResponse } from "@/features/auth/types/auth.types";
+
+type ErroAutenticacao = "AccessTokenExpired" | "AccessTokenInvalid";
+
+function obterExpiracaoToken(token: string): number | null {
+  try {
+    const partes = token.split(".");
+
+    if (partes.length !== 3) {
+      return null;
+    }
+
+    const conteudo = JSON.parse(
+      Buffer.from(partes[1], "base64url").toString("utf8")
+    );
+
+    if (typeof conteudo.exp !== "number") {
+      return null;
+    }
+
+    return conteudo.exp * 1000;
+  } catch {
+    return null;
+  }
+}
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   session: {
@@ -53,7 +78,6 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             email: response.email,
             accessToken: response.accessToken,
             tokenType: response.tokenType,
-            accessTokenExpiresAt: response.expiresAt,
           };
         } catch (error) {
           if (error instanceof ApiError && error.status === 401) {
@@ -71,16 +95,31 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         token.userId = user.id;
         token.accessToken = user.accessToken;
         token.tokenType = user.tokenType;
-        token.accessTokenExpiresAt = user.accessTokenExpiresAt;
+
+        const expiracao = obterExpiracaoToken(user.accessToken);
+
+        if (expiracao === null) {
+          token.error = "AccessTokenInvalid" satisfies ErroAutenticacao;
+          token.apiTokenExpiresAt = undefined;
+        } else {
+          token.apiTokenExpiresAt = expiracao;
+          token.error =
+            expiracao <= Date.now() ? "AccessTokenExpired" : undefined;
+        }
+      }
+
+      if (
+        token.apiTokenExpiresAt !== undefined &&
+        Date.now() >= token.apiTokenExpiresAt
+      ) {
+        token.error = "AccessTokenExpired";
       }
 
       return token;
     },
     async session({ session, token }) {
       session.user.id = token.userId ?? "";
-      session.accessToken = token.accessToken;
-      session.tokenType = token.tokenType;
-      session.accessTokenExpiresAt = token.accessTokenExpiresAt;
+      session.error = token.error;
 
       return session;
     },

@@ -1,4 +1,3 @@
-
 import { auth } from "./auth";
 import { routing } from "./i18n/routing";
 import createMiddleware from "next-intl/middleware";
@@ -28,6 +27,28 @@ export default auth((requisicao) => {
       new RegExp(`^/(${routing.locales.join("|")})(?=/|$)`),
       ""
     ) || "/";
+
+  const erroAutenticacao = requisicao.auth?.error;
+
+  if (erroAutenticacao) {
+    const motivo =
+      erroAutenticacao === "AccessTokenExpired"
+        ? "sessao-expirada"
+        : "token-invalido";
+
+    const resposta = NextResponse.redirect(
+      new URL(`/${idioma}/login?motivo=${motivo}`, requisicao.url)
+    );
+
+    requisicao.cookies
+      .getAll()
+      .filter((cookie) => cookie.name.includes("authjs.session-token"))
+      .forEach((cookie) => {
+        resposta.cookies.delete(cookie.name);
+      });
+
+    return resposta;
+  }
 
   const rotaPublica = rotasPublicas.includes(caminhoSemIdioma);
   const usuarioAutenticado = Boolean(requisicao.auth?.user);
